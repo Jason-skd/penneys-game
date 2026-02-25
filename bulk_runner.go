@@ -7,7 +7,7 @@ type BulkRunner struct {
 }
 
 // NewBulkRunner 创建一个BulkRunner, rounds是要跑的轮数, firstMover和secondMover分别是两位玩家选择的三连串.
-func NewBulkRunner(rounds int, firstMover, secondMover string) (*BulkRunner, error) {
+func NewBulkRunner(firstMover, secondMover string, rounds int) (*BulkRunner, error) {
 	if _, err := NewPenneyRound(firstMover, secondMover); err != nil {
 		return nil, err
 	}
