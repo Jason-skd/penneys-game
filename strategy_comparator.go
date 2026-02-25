@@ -8,7 +8,7 @@ type StrategyComparator struct {
 	bulkFactory func(secondMover string) (*BulkRunner, error)
 }
 
-// NewStrategyComparator 创建一个新的StrategyComparator, firstMover是第一位玩家的策略, rounds是每种策略要跑的轮数.
+// NewStrategyComparator 创建一个新的StrategyComparator, firstMover是第一位玩家的策略, rounds是每种情况要跑的轮数.
 func NewStrategyComparator(firstMover string, rounds int) (*StrategyComparator, error) {
 	if err := validateMover(firstMover); err != nil {
 		return nil, err
@@ -21,7 +21,7 @@ func NewStrategyComparator(firstMover string, rounds int) (*StrategyComparator, 
 	}, nil
 }
 
-// CompareResult 比较两种策略的胜率
+// CompareResult 比较两种策略的胜率. 返回一个WinRateComparison, 包含控制组胜率、实验组胜率和它们的差异.
 func (s *StrategyComparator) CompareResult() (WinRateComparison, error) {
 	cGroupStrategy, eGroupStrategy, err := produceStrategy(s.firstMover)
 	if err != nil {
@@ -38,7 +38,10 @@ func (s *StrategyComparator) CompareResult() (WinRateComparison, error) {
 	}
 
 	return WinRateComparison{
+		FirstMover:          s.firstMover,
+		ControlGroup:        cGroupStrategy,
 		ControlGroupRate:    cGroupRate,
+		ExperimentGroup:     eGroupStrategy,
 		ExperimentGroupRate: eGroupRate,
 	}, nil
 }
