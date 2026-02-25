@@ -16,11 +16,34 @@ func TestValidateMover(t *testing.T) {
 		{"有效输入", "HHH", false},
 		{"有效输入", "HHT", false},
 	}
+
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			err := validateMover(tt.input)
 			if (err != nil) != tt.wantErr {
 				t.Errorf("validateMover(%s) error = %v, wantErr %v", tt.input, err, tt.wantErr)
+			}
+		})
+	}
+}
+
+func TestNewPenneyRound(t *testing.T) {
+	tests := []struct {
+		name        string
+		firstMover  string
+		secondMover string
+		wantErr     bool
+	}{
+		{"firstMover无效", "HH", "HHT", true},
+		{"secondMover无效", "HHH", "HHA", true},
+		{"正常输入", "HHH", "HHT", false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := NewPenneyRound(tt.firstMover, tt.secondMover)
+			if (err != nil) != tt.wantErr {
+				t.Errorf("NewPenneyRound(%s, %s) error = %v, wantErr %v", tt.firstMover, tt.secondMover, err, tt.wantErr)
 			}
 		})
 	}
@@ -33,19 +56,19 @@ func TestIsWin(t *testing.T) {
 		secondMover string
 		flip        func() string
 		wantErr     bool
-		wantWin     *bool
+		wantWin     bool
 	}{
-		{"binding成功", "HH", "HHT", func() string { return "H" }, true, nil},
-		{"相等快速返回", "HHH", "HHH", func() string { return "H" }, true, nil},
+		{"相等快速返回", "HHH", "HHH", func() string { return "H" }, true, false},
 
-		{"firstMover获胜", "HHH", "HHT", fakeFlipper([]string{"H", "H", "H"}), false, ptr(false)},
-		{"secondMover获胜", "HHH", "HHT", fakeFlipper([]string{"H", "H", "T"}), false, ptr(true)},
+		{"firstMover获胜", "HHH", "HHT", fakeFlipper([]string{"H", "H", "H"}), false, false},
+		{"secondMover获胜", "HHH", "HHT", fakeFlipper([]string{"H", "H", "T"}), false, true},
 	}
+
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			round := &PenneyRound{
-				FirstMover:  tt.firstMover,
-				SecondMover: tt.secondMover,
+				firstMover:  tt.firstMover,
+				secondMover: tt.secondMover,
 				flip:        tt.flip,
 			}
 			gotWin, err := round.IsWin()
@@ -53,8 +76,8 @@ func TestIsWin(t *testing.T) {
 				t.Errorf("IsWin() error = %v, wantErr %v", err, tt.wantErr)
 				return
 			}
-			if gotWin != nil && tt.wantWin != nil && *gotWin != *tt.wantWin {
-				t.Errorf("IsWin() gotWin = %v, want %v", *gotWin, *tt.wantWin)
+			if !tt.wantErr && gotWin != tt.wantWin {
+				t.Errorf("IsWin() gotWin = %v, want %v", gotWin, tt.wantWin)
 			}
 		})
 	}

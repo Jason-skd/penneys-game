@@ -88,7 +88,7 @@ Given: 先手方的选择, 游戏的局数
 When: `CompareResult() WinRateComparison` 获取胜率对比
 Then: 根据两种策略提供两套后手方选择, 进行大量的Penney's Game, 并返回结果
 
->`WinRateComparison` : `controlGroup float, experimentalGroup float` 同时承担轻量分析与格式化
+>`WinRateComparison` : `ControlGroup float, ExperimentalGroup float` 同时承担轻量分析与格式化
 
 ## `ExperimentRunner`
 

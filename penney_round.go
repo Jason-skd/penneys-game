@@ -6,29 +6,49 @@ import (
 	pkgerrors "github.com/pkg/errors"
 )
 
-func coinFlipper() func() string {
-	return func() string {
-		if rand.Intn(2) == 0 {
-			return "H"
-		} else {
-			return "T"
-		}
-	}
-}
-
 // PenneyRound 创建一轮Penney游戏, firstMover和secondMover分别是两位玩家选择的三连串, flip是一个函数, 每次调用返回"H"或"T", 模拟抛硬币的结果.
 type PenneyRound struct {
-	FirstMover  string
-	SecondMover string
+	firstMover  string
+	secondMover string
 	flip        func() string
 }
 
 // NewPenneyRound 创建一轮Penney游戏, firstMover和secondMover分别是两位玩家选择的三连串.
-func NewPenneyRound(firstMover, secondMover string) *PenneyRound {
+func NewPenneyRound(firstMover, secondMover string) (*PenneyRound, error) {
+	if err := validateMover(firstMover); err != nil {
+		return nil, err
+	}
+	if err := validateMover(secondMover); err != nil {
+		return nil, err
+	}
 	return &PenneyRound{
-		FirstMover:  firstMover,
-		SecondMover: secondMover,
+		firstMover:  firstMover,
+		secondMover: secondMover,
 		flip:        coinFlipper(),
+	}, nil
+}
+
+// IsWin 判断secondMover是否获胜.
+func (p *PenneyRound) IsWin() (bool, error) {
+	if p.firstMover == p.secondMover {
+		return false, pkgerrors.Errorf("identical mover: first=%s second=%s", p.firstMover, p.secondMover)
+	}
+
+	window := ""
+	for {
+		window += p.flip()
+		if len(window) < 3 {
+			continue
+		} else if len(window) > 3 {
+			window = window[1:]
+		}
+
+		switch window {
+		case p.firstMover:
+			return false, nil
+		case p.secondMover:
+			return true, nil
+		}
 	}
 }
 
@@ -44,32 +64,12 @@ func validateMover(mover string) error {
 	return nil
 }
 
-// IsWin 判断secondMover是否获胜.
-func (p *PenneyRound) IsWin() (*bool, error) {
-	if err := validateMover(p.FirstMover); err != nil {
-		return nil, err
-	}
-	if err := validateMover(p.SecondMover); err != nil {
-		return nil, err
-	}
-	if p.FirstMover == p.SecondMover {
-		return nil, pkgerrors.Errorf("identical mover: first=%s second=%s", p.FirstMover, p.SecondMover)
-	}
-
-	window := ""
-	for {
-		window += p.flip()
-		if len(window) < 3 {
-			continue
-		} else if len(window) > 3 {
-			window = window[1:]
-		}
-
-		switch window {
-		case p.FirstMover:
-			return ptr(false), nil
-		case p.SecondMover:
-			return ptr(true), nil
+func coinFlipper() func() string {
+	return func() string {
+		if rand.Intn(2) == 0 {
+			return "H"
+		} else {
+			return "T"
 		}
 	}
 }
