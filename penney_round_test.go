@@ -36,7 +36,8 @@ func TestNewPenneyRound(t *testing.T) {
 	}{
 		{"firstMover无效", "HH", "HHT", true},
 		{"secondMover无效", "HHH", "HHA", true},
-		{"正常输入", "HHH", "HHT", false},
+
+		{"有效输入", "HHH", "HHT", false},
 	}
 
 	for _, tt := range tests {
@@ -74,7 +75,6 @@ func TestIsWin(t *testing.T) {
 			gotWin, err := round.IsWin()
 			if (err != nil) != tt.wantErr {
 				t.Errorf("IsWin() error = %v, wantErr %v", err, tt.wantErr)
-				return
 			}
 			if !tt.wantErr && gotWin != tt.wantWin {
 				t.Errorf("IsWin() gotWin = %v, want %v", gotWin, tt.wantWin)

@@ -12,7 +12,8 @@ func TestNewBulkRunner(t *testing.T) {
 	}{
 		{"firstMover无效", "HHH", "HH", 1000, true},
 		{"secondMover无效", "HHH", "HHA", 1000, true},
-		{"正常输入", "HHH", "HHT", 1000, false},
+
+		{"有效输入", "HHH", "HHT", 1000, false},
 	}
 
 	for _, tt := range tests {
@@ -33,7 +34,7 @@ func TestGetWinRate(t *testing.T) {
 		secondMover string
 		wantErr     bool
 	}{
-		{"正常输入", 1000, "HHH", "HHT", false},
+		{"有效输入", 1000, "HHH", "HHT", false},
 	}
 
 	for _, tt := range tests {
