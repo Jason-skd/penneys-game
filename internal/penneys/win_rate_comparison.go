@@ -1,4 +1,4 @@
-package main
+package penneys
 
 // WinRateComparison 用于存储两种策略的胜率比较结果, 包括控制组胜率、实验组胜率和它们的差异.
 type WinRateComparison struct {

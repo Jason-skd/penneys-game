@@ -1,4 +1,4 @@
-package main
+package penneys
 
 // BulkRunner 负责跑多轮Penney游戏, 统计胜率.
 type BulkRunner struct {

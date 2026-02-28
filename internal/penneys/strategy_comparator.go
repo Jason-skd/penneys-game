@@ -1,4 +1,4 @@
-package main
+package penneys
 
 import pkgerrors "github.com/pkg/errors"
 
