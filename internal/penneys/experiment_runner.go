@@ -2,6 +2,8 @@ package penneys
 
 import (
 	"fmt"
+	"strings"
+	"text/tabwriter"
 
 	pkgerrors "github.com/pkg/errors"
 )
@@ -39,13 +41,15 @@ func (e *ExperimentRunner) Experiment() ([]WinRateComparison, error) {
 	return e.result, nil
 }
 
-func (e *ExperimentRunner) FormatResult() (string, error) {
-	if len(e.result) == 0 {
+func FormatResult(result []WinRateComparison) (string, error) {
+	if len(result) == 0 {
 		return "", pkgerrors.New("no result to format")
 	}
-	output := "Index\tFirst Mover\tControl Group\tControl Group Win Rate\tExperiment Group\tExperiment Group Win Rate\tDelta Rate\n"
-	for i, comparison := range e.result {
-		output += fmt.Sprintf("%d\t%s\t%s\t%.4f\t%s\t%.4f\t%.4f\n",
+	var buf strings.Builder
+	w := tabwriter.NewWriter(&buf, 0, 0, 1, ' ', 0)
+	fmt.Fprintf(w, "Index\tFirst Mover\tControl Group\tControl Group Win Rate\tExperiment Group\tExperiment Group Win Rate\tDelta Rate\n")
+	for i, comparison := range result {
+		fmt.Fprintf(w, "%d\t%s\t%s\t%.4f\t%s\t%.4f\t%.4f\n",
 			i+1,
 			comparison.FirstMover,
 			comparison.ControlGroup,
@@ -54,5 +58,9 @@ func (e *ExperimentRunner) FormatResult() (string, error) {
 			comparison.ExperimentGroupRate,
 			comparison.DeltaRate())
 	}
-	return output, nil
+	err := w.Flush()
+	if err != nil {
+		return "", pkgerrors.Wrapf(err, "flush tabwriter")
+	}
+	return buf.String(), nil
 }

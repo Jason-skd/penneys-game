@@ -9,11 +9,11 @@ import (
 
 func main() {
 	experiment := penneys.NewExperimentRunner(100000)
-	_, err := experiment.Experiment()
+	result, err := experiment.Experiment()
 	if err != nil {
 		slog.Error("experiment", logger.ErrAttr(err))
 	}
-	formatted, err := experiment.FormatResult()
+	formatted, err := penneys.FormatResult(result)
 	if err != nil {
 		slog.Error("format", logger.ErrAttr(err))
 	}
