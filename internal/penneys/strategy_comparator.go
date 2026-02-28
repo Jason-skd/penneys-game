@@ -16,7 +16,7 @@ func NewStrategyComparator(firstMover string, rounds int) (*StrategyComparator, 
 	return &StrategyComparator{
 		firstMover: firstMover,
 		bulkFactory: func(secondMover string) (*BulkRunner, error) {
-			return NewBulkRunner(secondMover, firstMover, rounds)
+			return NewBulkRunner(firstMover, secondMover, rounds)
 		},
 	}, nil
 }
