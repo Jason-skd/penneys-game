@@ -99,3 +99,26 @@ Then: -
 ---
 
 # Report
+
+这是一份report样例
+
+```
+Index First Mover Control Group Control Group Win Rate Experiment Group Experiment Group Win Rate Delta Rate
+
+1 HHT THH 0.7527 HHH 0.5006 -0.2522
+
+2 HTH HHT 0.6676 THT 0.5009 -0.1667
+
+3 THH TTH 0.6642 HTH 0.4987 -0.1655
+
+4 HTT HHT 0.6678 THT 0.5006 -0.1672
+
+5 THT TTH 0.6637 HTH 0.5002 -0.1635
+
+6 TTH HTT 0.7505 TTT 0.4970 -0.2535
+```
+
+可以通过运行 `internal/main.go` 动态复现report.
+通过这份report样例, 可以观察得出以下结论: 
+1. 遵循策略2, 可以让4种情况的胜率处于0.66左右, 另甚至让2中情况胜率高于0.75
+2. 不遵循策略2, 胜率明显回退, 

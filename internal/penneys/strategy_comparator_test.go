@@ -26,12 +26,13 @@ func TestNewStrategyComparator(t *testing.T) {
 
 func TestCompareResult(t *testing.T) {
 	tests := []struct {
-		name       string
-		firstMover string
-		rounds     int
-		wantErr    bool
+		name          string
+		firstMover    string
+		rounds        int
+		cGroupWantErr bool
+		eGroupWantErr bool
 	}{
-		{"有效输入", "HTH", 1000, false},
+		{"有效输入", "HTH", 1000, false, false},
 	}
 
 	for _, tt := range tests {
@@ -40,9 +41,13 @@ func TestCompareResult(t *testing.T) {
 			if err != nil {
 				t.Fatalf("NewStrategyComparator error = %v", err)
 			}
-			_, err = comparator.CompareResult()
-			if (err != nil) != tt.wantErr {
-				t.Errorf("CompareResult() error = %v, wantErr %v", err, tt.wantErr)
+			_, err = comparator.ControlGroup()
+			if (err != nil) != tt.cGroupWantErr {
+				t.Errorf("ControlGroup() error = %v, wantErr %v", err, tt.cGroupWantErr)
+			}
+			_, err = comparator.ExperimentGroup()
+			if (err != nil) != tt.eGroupWantErr {
+				t.Errorf("ExperimentGroup() error = %v, wantErr %v", err, tt.eGroupWantErr)
 			}
 		})
 	}
@@ -89,7 +94,10 @@ func TestProduceStrategy(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			cGroup, eGroup, err := produceStrategy(tt.firstMover)
+			comparator := StrategyComparator{
+				firstMover: tt.firstMover,
+			}
+			cGroup, eGroup, err := comparator.produceStrategy()
 			if (err != nil) != tt.wantErr {
 				t.Errorf("produceStrategy(%s) error = %v, wantErr %v", tt.firstMover, err, tt.wantErr)
 			}

@@ -54,7 +54,7 @@ func (p *PenneyRound) IsWin() (bool, error) {
 
 func validateMover(mover string) error {
 	if len(mover) != 3 {
-		return pkgerrors.Errorf("mover length: %s", mover)
+		return pkgerrors.Errorf("mover length: %d", len(mover))
 	}
 	for _, char := range mover {
 		if char != 'H' && char != 'T' {

@@ -23,22 +23,28 @@ func NewExperimentRunner(rounds int) *ExperimentRunner {
 	}
 }
 
-func (e *ExperimentRunner) Experiment() ([]WinRateComparison, error) {
-	situations := []string{"HHT", "HTH", "THH", "HTT", "THT", "TTH"}
+// Experiment 运行整个实验, 包括创建StrategyComparator, 生成实验结果报告. 返回一个WinRateComparison的切片和一个错误切片. 每个WinRateComparison包含一种情况的结果, 每个错误对应一种情况的失败.
+func (e *ExperimentRunner) Experiment() ([]WinRateComparison, []error) {
+	situations := []string{"HHH", "HHT", "HTH", "THH", "HTT", "THT", "TTH", "TTT"}
+	var errs []error
 	for _, firstMover := range situations {
 		comparator, err := e.comparatorFactory(firstMover)
 		if err != nil {
-			return nil, pkgerrors.WithMessagef(err, "create strategy comparator for first mover: %s", firstMover)
+			errs = append(errs, pkgerrors.WithMessagef(err, "create strategy comparator for first mover: %s", firstMover))
+			continue
 		}
-
-		comparison, err := comparator.CompareResult()
+		_, err = comparator.ControlGroup()
 		if err != nil {
-			return nil, pkgerrors.WithMessagef(err, "compare: %s", firstMover)
+			errs = append(errs, pkgerrors.WithMessagef(err, "control group for first mover: %s", firstMover))
 		}
-		e.result = append(e.result, comparison)
+		result, err := comparator.ExperimentGroup()
+		if err != nil {
+			errs = append(errs, pkgerrors.WithMessagef(err, "experiment group for first mover: %s", firstMover))
+		}
+		e.result = append(e.result, result)
 	}
 
-	return e.result, nil
+	return e.result, errs
 }
 
 func FormatResult(result []WinRateComparison) (string, error) {
