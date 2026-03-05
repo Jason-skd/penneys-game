@@ -53,9 +53,12 @@ func FormatResult(result []WinRateComparison) (string, error) {
 	}
 	var buf strings.Builder
 	w := tabwriter.NewWriter(&buf, 0, 0, 1, ' ', 0)
-	fmt.Fprintf(w, "Index\tFirst Mover\tControl Group\tControl Group Win Rate\tExperiment Group\tExperiment Group Win Rate\tDelta Rate\n")
+	_, err := fmt.Fprintf(w, "Index\tFirst Mover\tControl Group\tControl Group Win Rate\tExperiment Group\tExperiment Group Win Rate\tDelta Rate\n")
+	if err != nil {
+		return "", pkgerrors.Wrapf(err, "printf to tabwriter")
+	}
 	for i, comparison := range result {
-		fmt.Fprintf(w, "%d\t%s\t%s\t%.4f\t%s\t%.4f\t%.4f\n",
+		_, err := fmt.Fprintf(w, "%d\t%s\t%s\t%.4f\t%s\t%.4f\t%.4f\n",
 			i+1,
 			comparison.FirstMover,
 			comparison.ControlGroup,
@@ -63,8 +66,11 @@ func FormatResult(result []WinRateComparison) (string, error) {
 			comparison.ExperimentGroup,
 			comparison.ExperimentGroupRate,
 			comparison.DeltaRate())
+		if err != nil {
+			return "", pkgerrors.Wrapf(err, "printf to tabwriter")
+		}
 	}
-	err := w.Flush()
+	err = w.Flush()
 	if err != nil {
 		return "", pkgerrors.Wrapf(err, "flush tabwriter")
 	}
